@@ -417,14 +417,18 @@ public class LayoutWrappingEncoder&lt;E> extends EncoderBase&lt;E> {
 
    <div id="kryoEncoder0_legacy" class="tabcontent">
      <pre><code>&lt;configuration>
-  &lt;appender name="FILE" class="ch.qos.logback.core.FileAppender">
-    &lt;file>app.kryo&lt;/file>
-    &lt;encoder class="ch.qos.logback.classic.kryo.KryoEncoder"/>
+  &lt;appender name="ROLLING" class="ch.qos.logback.core.rolling.RollingFileAppender">
+     &lt;encoder class="ch.qos.logback.classic.kryo.KryoEncoder"/>
+     &lt;rollingPolicy class="TimeBasedRollingPolicy">
+        &lt;fileNamePattern>myapp-%d{yyyy-MM-dd}.kryo&lt;/fileNamePattern>
+        &lt;maxHistory>30&lt;/maxHistory>
+        &lt;totalSizeCap>400MB</totalSizeCap>
+     &lt;/rollingPolicy>         
   &lt;/appender>
 
   &lt;root>
     &lt;level value="DEBUG"/>
-    &lt;appender-ref ref="FILE"/>
+    &lt;appender-ref ref="ROLLING"/>
   &lt;/root>
 
 &lt;/configuration></code></pre>

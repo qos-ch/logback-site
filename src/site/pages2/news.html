@@ -142,8 +142,116 @@
     </div>
 
     <hr width="80%" align="center" />
-    
+     
     <!-- ============================================================================ -->
+    <!-- ============================================================================ -->
+
+    <h3 class="doAnchor" name="1.6.10">2026-12-17 Release of logback
+     version 1.6.10</h3>
+
+     <p>&bull; By default, <code>KryoDecoder</code> now only decodes
+     stream version 6, written by <code>KryoEncoder</code> since
+     version 1.6.9. It refuses the older version 5, written by
+     versions 1.6.7 and 1.6.8, as well as streams of
+     the <code>Vanilla</code> serializer type, which is for internal
+     use only. Both are poorly protected against damaged or malicious
+     content. To decode such streams, call the new
+     method <code>setTrustedSource(true)</code>
+     on <code>KryoDecoder</code> before decoding. This should only be
+     done if the stream comes from a trusted source.
+     </p>
+
+     <p>&bull; <code>KryoDecoder</code> now drops version 6 events
+     exceeding the <a
+     href="https://github.com/qos-ch/logback/blob/v_1.6.9/src/main/releases/release_1.6.9.md">size
+     limits</a> applied by <code>KryoEncoder</code> since version
+     1.6.9. As the encoder does not write such events, streams it has
+     written are not affected.
+     </p>
+
+     <p>&bull; In versions 1.6.7 to 1.6.9, a small malicious file
+     could cause an <code>OutOfMemoryError</code> or
+     a <code>StackOverflowError</code> in <code>KryoDecoder</code>, by
+     announcing very large collections or by nesting a very large
+     number of throwables. The fixes in version 1.6.9 did not cover
+     these cases. <code>KryoDecoder</code> now rejects such events in
+     version 6 streams. Applications decoding files from untrusted
+     sources should be upgraded.
+     </p>
+
+     <p>&bull; A bit-wise identical binary of this version can be
+     reproduced by building
+     from <a href="https://github.com/qos-ch/logback">source code</a>
+     at commit 0ef8eed60c1db1cd4ff4389ced4f940177c8d10d associated
+     with the tag <code>v_1.6.10</code>. The release was built using
+     Java "21" 2023-10-17 LTS build 21.0.1.+12-LTS-29 under Linux
+     Debian 11.6.</p>
+
+     <hr width="80%" align="center" />
+
+    <!-- ============================================================================ -->
+
+    <h3 class="doAnchor" name="1.6.9">2026-12-17 Release of logback
+     version 1.6.9</h3>
+
+     <p>&bull; <code>KryoEncoder</code> now writes stream version 6,
+     which detects damaged events more reliably than version 5.
+     <code>KryoDecoder</code> reads both versions, even when mixed in
+     one file. However, <code>KryoDecoder</code> from versions 1.6.7
+     and 1.6.8 cannot read version 6. Thus, applications reading Kryo
+     streams should be upgraded before or together with those writing
+     them.
+     </p>
+
+     <p>&bull; <code>KryoEncoder</code> now limits the size of each
+     field of an event. For example, messages are truncated beyond
+     32K characters. A warning is logged the first time each limit is
+     exceeded. For the list of limits and further details on stream
+     version 6, see the <a
+     href="https://github.com/qos-ch/logback/blob/v_1.6.9/src/main/releases/release_1.6.9.md">detailed
+     release notes</a>.
+     </p>
+
+     <p>&bull; When an event cannot be encoded, for example because it
+     is too large, <code>KryoEncoder</code> now loses only that
+     event. Previously, later events could also become unreadable.
+     </p>
+
+     <p>&bull; <code>KryoDecoder</code> no longer treats an intact
+     event as damaged if one of its strings contains "STWD", the
+     marker which begins a stream header. Previously, that event and
+     those after it could be lost. The fix also applies to existing
+     version 5 files. See also <a
+     href="https://github.com/qos-ch/logback/pull/1083">PR #1083</a>
+     by <a href="https://github.com/arfa-21">arfa-21</a>.
+     </p>
+ 
+     <p>&bull; <code>KryoDecoder</code> no longer allocates memory
+     based on unverified lengths and limits the size to which a
+     compressed string may expand. Thus, a small damaged or malicious
+     file can no longer cause an <code>OutOfMemoryError</code> in
+     these ways. As a consequence, version 5 files containing strings
+     longer than 96 KiB may no longer be read in full. The limit on
+     compressed strings is based on <a
+     href="https://github.com/qos-ch/logback/pull/1091">PR #1091</a>
+     by  <a href="https://github.com/arfa-21">arfa-21</a>.
+     </p>
+
+     <p>&bull; Added the <code>isInternalDebugEnabled(String)</code>
+     method to <code>TylerConfiguratorBase</code>, to reduce
+     boilerplate code in configurators derived from it.
+     </p>
+
+     <p>&bull; A bit-wise identical binary of this version can be
+     reproduced by building
+     from <a href="https://github.com/qos-ch/logback">source code</a>
+     at commit 92e43a8841913e7f766d296014d41c15a4b59620 associated
+     with the tag <code>v_1.6.9</code>. The release was built using
+     Java "21" 2023-10-17 LTS build 21.0.1.+12-LTS-29 under Linux
+     Debian 11.6.</p>
+
+     <hr width="80%" align="center" />
+
     <!-- ============================================================================ -->
 
     <h3 class="doAnchor" name="1.6.8">2026-11-19 Release of logback
