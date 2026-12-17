@@ -146,7 +146,170 @@
     <!-- ============================================================================ -->
     <!-- ============================================================================ -->
 
+    <h3 class="doAnchor" name="1.6.8">2026-11-19 Release of logback
+     version 1.6.8</h3>
 
+     <p>&bull; <code>JsonEncoder</code> now always writes valid JSON,
+     whatever the combination of <code>with*</code> options. All
+     strings, including logger names and stack trace elements, are now
+     escaped.
+     </p>
+
+     <p>&bull; In the output of <code>JsonEncoder</code>, null values
+     are now written as <code>null</code> instead
+     of <code>"null"</code>, and numeric and boolean arguments as JSON
+     numbers and booleans. Markers are written by name. Consumers
+     relying on the previous format may need to be updated.
+     </p>
+
+     <p>&bull; <code>JsonEncoder</code> admits the new <span
+     class="attr">withCallerData</span> option, disabled by default.
+     </p>
+
+     <p>&bull; The new <code>JsonEventReader</code> class reads the
+     output of <code>JsonEncoder</code> back into logging events. It
+     accepts output written by logback versions since 1.3.8 and adds
+     no new dependency.
+     </p>
+
+     <p>&bull; Fixed <code>KryoDecoder</code> looping forever on
+     certain damaged streams. <code>KryoDecoder</code> can now start
+     decoding at any epoch header and stop early
+     via <code>decodeWhile</code>.
+     </p>
+
+     <p>&bull; A bit-wise identical binary of this version can be
+     reproduced by building
+     from <a href="https://github.com/qos-ch/logback">source code</a>
+     at commit 2f625e4c587b6bd33aa3e97576c040cb03140c8d associated
+     with the tag <code>v_1.6.8</code>. The release was built using
+     Java "21" 2023-10-17 LTS build 21.0.1.+12-LTS-29 under Linux
+     Debian 11.6.</p>
+
+     <hr width="80%" align="center" />
+ 
+    <!-- ============================================================================ -->
+    
+    <h3 class="doAnchor" name="access_2.0.16">2026-11-18 Release of logback-access
+    version 2.0.16</h3>
+
+    <p>&bull; <code>LogbackValve</code> now implements Tomcat's
+    <code>org.apache.catalina.AccessLog</code> interface and creates
+    access events once the request is finished, instead of when the
+    container thread returns from the valve. Asynchronous requests,
+    for example a Spring MVC controller returning a
+    <code>CompletionStage</code> or a <code>DeferredResult</code>, are
+    now logged with their final status code, content length and
+    elapsed time. Previously, such requests were logged with Tomcat's
+    default status 200 and only the time spent on the container
+    thread. This fixes <a
+    href="https://jira.qos.ch/browse/LOGBACK-1513">LOGBACK-1513</a>.
+    The fix was contributed in <a
+    href="https://github.com/qos-ch/logback-access/pull/38">PR #38</a>
+    by <a href="https://github.com/RomanKostenko">Roman Kostenko</a>.
+    </p>
+
+  <p>&bull; <code>LogbackValve</code> now supports asynchronous
+    requests by default. It is no longer necessary to set the
+    <span class="option">asyncSupported</span> attribute to
+    <code>true</code> in order to use logback-access with applications
+    performing asynchronous processing. Asynchronous support can still
+    be disabled by setting <span class="option">asyncSupported</span>
+    to <code>false</code>. This fixes <a
+    href="https://jira.qos.ch/browse/LOGBACK-827">LOGBACK-827</a>.
+    </p>
+
+    <p>&bull; <code>LogbackValve</code> now supports the <span
+    class="option">requestAttributesEnabled</span> attribute, which
+    is enabled by default. When enabled, the remote address, remote
+    host, protocol, server name and server port stored as request
+    attributes by valves such as Tomcat's <code>RemoteIpValve</code>
+    are logged. Thus, a <code>LogbackValve</code> placed after a
+    <code>RemoteIpValve</code> continues to log the client address
+    found in the <code>X-Forwarded-For</code> header. Note that in
+    this case, <code>IAccessEvent.getRequest()</code> returns a
+    wrapper around Tomcat's request object.
+    </p>
+
+    <p>&bull; As Tomcat invokes access logs for all requests, requests
+    which never reach the valve pipeline, for example requests with
+    an invalid URI or <code>OPTIONS *</code> requests, are now logged
+    as well, as is the case with Tomcat's own
+    <code>AccessLogValve</code>.
+    </p>
+
+     <p>&bull; Exceptions thrown by filters or appenders while logging
+    an access event are now caught and reported as errors in
+    logback-access' internal status, ensuring that Tomcat can always
+    recycle the request and response objects.
+    </p>
+
+    <p>&bull; A bit-wise identical binary of this version can be
+    reproduced by building
+    from <a href="https://github.com/qos-ch/logback-access">source
+    code</a> at commit 57121e340e33bfc33abed3534fdf9e6e277924bd
+    associated with the tag
+    <code>v_2.0.16</code>. Release built using Java "21" 2023-10-17
+    LTS build 21.0.1.+12-LTS-29 under Linux Debian 11.6.
+    </p>
+
+    <hr width="80%" align="center" />
+ 
+    
+     <!-- ============================================================================ -->
+
+    <h3 class="doAnchor" name="1.6.7">2026-11-14 Release of logback
+     version 1.6.7</h3>
+
+     <p>&bull; The <span class="attr">scan</span> attribute of the
+     <code>&lt;propertiesConfigurator&gt;</code> element, when set,
+     now takes precedence over the <span class="attr">scan</span>
+     attribute of the top-level <code>&lt;configuration&gt;</code>
+     element, in both directions. With <code>scan="true"</code> and
+     scanning disabled or unset at the top level, the properties file
+     is now actually monitored for changes. Previously, the file was
+     added to the watch list but no task ever polled it. The scan
+     period is taken from the <span class="attr">scanPeriod</span>
+     attribute of the top-level <code>&lt;configuration&gt;</code>
+     element. Conversely, with <code>scan="false"</code> and
+     <code>scan="true"</code> at the top level, the properties file is
+     no longer monitored. Moreover, when several
+     <code>&lt;propertiesConfigurator scan="true"&gt;</code> elements
+     are present without top-level scanning, all the referenced files
+     are now monitored. Previously, only the last one was.
+     </p>
+
+     <p>&bull; Two new modules, <em>logback-core-kryo</em> and
+     <em>logback-classic-kryo</em>, encode and decode logging events
+     with the <a href="https://github.com/EsotericSoftware/kryo">Kryo
+     5</a> serialization library. <a
+     href="https://logback.qos.ch/manual/encoders.html#KryoEncoder"><code>KryoEncoder</code></a>
+     writes <code>ILoggingEvent</code> instances into a compact binary
+     stream and <code>KryoDecoder</code> reads them back. The stream
+     is framed so that the decoder can recover from torn or truncated
+     writes, for example after a crash of the application. Both modules require Java 11 and ship with JPMS
+     module descriptors, namely <code>ch.qos.logback.core.kryo</code>
+     and <code>ch.qos.logback.classic.kryo</code>. See also the <a
+     href="https://logback.qos.ch/manual/encoders.html#KryoEncoder">relevant
+     documentation</a>.
+     </p>
+
+     <p>&bull; Added the <code>toBooleanObject(String, Boolean)</code>
+     and <code>toLopsidedBooleanObject</code> methods in
+     <code>OptionHelper</code>.
+     </p>
+
+     <p>&bull; A bit-wise identical binary of this version can be
+     reproduced by building
+     from <a href="https://github.com/qos-ch/logback">source code</a>
+     at commit 8b97c2fe6dd0cfa298ed3c3dd4f500b942edc63a associated
+     with the tag <code>v_1.6.7</code>. The release was built using
+     Java "21" 2023-10-17 LTS build 21.0.1.+12-LTS-29 under Linux
+     Debian 11.6.</p>
+
+    <!-- ============================================================================ -->
+
+    
     <h3 class="doAnchor" name="tyler_1.0.7">2026-10-29 Release of logback-tyler version 1.0.7</h3>
 
     <p>&bull; The new <code>tyler-maven-plugin</code> translates a
