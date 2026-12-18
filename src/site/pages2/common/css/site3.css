@@ -1,6 +1,6 @@
 /*
   Many thanks to Ian Zamojc izamojc(at)zamtools.com for making
-  suggestions to improve the site look and feel. 
+  suggestions to improve the site look and feel. g
 */
 
 
@@ -53,6 +53,11 @@ table {
         margin-right: auto;
     }
 
+/*    div#ad,
+    .horizontal-ad {
+        max-height: calc(var(--main-logo-height) * 2);
+    }*/
+
     #header, #content {
         max-width: var(--max-width-on-wide-screen);
     }
@@ -85,6 +90,8 @@ pre {background-color: #FFEEDD; min-height: 2ex;}
     white-space: pre;
     overflow: auto;
     min-height: 2ex;
+    /*overflow-wrap: normal; !* synonymous to word-wrap *!*!*/
+    /*white-space: pre;*/
 }
 p.example {
     white-space: pre-wrap;
@@ -154,12 +161,12 @@ div#ad,
 .horizontal-ad {
     max-height: calc(var(--main-logo-height) * 2);
 }
-
+ 
 .top-message {
-    background-color: #f9f9f9;
-    color: #999;
+    background-color: #fff4e0; /*#FDA;  #f9f9f9; */
+    color: #555; /* #999; */
     text-align: center;
-    border-bottom: 1px solid #EEE;
+    border-bottom: 1px solid #f0c36d; /* #EEE; */
     border-radius: 3px;
 }
 
@@ -210,6 +217,7 @@ img.sentry-big {
     max-height: calc(3*var(--main-logo-height));
 }
  
+
 #content {
     /*grid-area: contentArea;*/
 }
@@ -405,7 +413,8 @@ p.menu_header {
     border: none;
     margin-left: auto;
     margin-right: auto;
-    display: block; 
+    display: block; /* causes images to be stacked? */
+    /** max-width: 100%;  maybe important in */
 }
 
 span.canonical {
@@ -413,7 +422,6 @@ span.canonical {
     color: #0079C5;
     font-family: "Comic Sans MS", sans-serif;
     white-space: nowrap;
-    Xfont-size: smaller;
 
     border-top: 2px solid #DDD;
     border-left: 2px solid #DDD;
@@ -476,7 +484,7 @@ div.license {
     background: #f5f5f5;
 }
 .source, .command, .console {
-    white-space: pre;  /*  white-space: pre-wrap !important; */
+    white-space: pre;
     overflow-x: auto;
     border-top: 1px solid #DDDDDD;
     border-bottom: 1px solid #DDDDDD;

@@ -140,9 +140,17 @@ document.write('</div>');
 document.write('  <div id="header-grid-line-item" class="headerline"></div>');
 
 document.write('<div id="ad" class="top-message">');
-document.write('    <p>Need an issue fixed as soon as possible? Consider <a href="'+prefix+'count/champion.html"><i class="fa-regular fa-trophy"></i> championing a release</a>.</p>');
+document.write('    <p><span class="big">&#x1F4CC;</span> Try <a href="'+prefix+'count/ahalog.html">Ahalog (beta)</a>. Your Java applications&apos; logs, collected, indexed and searchable.</p>');
 document.write('</div>');
+ 
 
+// &#x1F50A; bull horn
+// U+1F4CC pushpin
+// U+1F50A  1F4E2
+// <i class="fa-regular fa-cloud-bolt"></i>
+// <i class="fa-solid fa-burst"></i>  fa-solid fa-lightbulb
+// <i class="fa-solid fa-cloud-bolt"></i>
+// </i>
 
 // close #header-grid
 document.write('</div>');

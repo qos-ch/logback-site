@@ -376,6 +376,7 @@ public class LayoutWrappingEncoder&lt;E> extends EncoderBase&lt;E> {
 
    <p> <span class="label notice">since version 1.6.7</span></p>
 
+  
    <p><a href="../apidocs/ch.qos.logback.classic.kryo/ch/qos/logback/classic/kryo/KryoEncoder.html"><code>KryoEncoder</code></a>
    transforms logging events into a compact binary stream with the
    help of the <a href="https://github.com/EsotericSoftware/kryo">Kryo
@@ -437,6 +438,11 @@ public class LayoutWrappingEncoder&lt;E> extends EncoderBase&lt;E> {
    <div id="kryoEncoder0_canonical" class="tabcontent"><p>Requires a server call.</p></div>
    <div id="kryoEncoder0_tyler" class="tabcontent"><p>Requires a server call.</p></div>
 
+   <p>For storing and searching logs written
+   by <code>KryoEncoder</code>, see also
+   <a href="https://ahalog.ch">ahalog.ch</a>.</p>
+
+   
    <h3 class="doAnchor" name="kryoStreamFormats">Stream formats</h3>
 
    <p>A Kryo stream starts with a 6-byte header consisting of the
@@ -486,6 +492,86 @@ public class LayoutWrappingEncoder&lt;E> extends EncoderBase&lt;E> {
    method before encoding. Thus, no application classes are ever
    written into or instantiated from a Kryo stream.</p>
 
+   <h3 class="doAnchor" name="kryoSizeLimits">Size limits on logging events</h3>
+
+   <p> <span class="label notice">since version 1.6.9</span></p>
+
+   <p>Before encoding an event, <code>KryoEncoder</code> limits the
+   size of each of its fields, so that unreasonably large values,
+   whether logged by accident or with malicious intent, do not
+   exhaust memory. Sizes are expressed in Java <code>char</code>s,
+   before encoding and compression.</p>
+
+   <table class="bodyTable striped">
+     <tr>
+       <th>Field</th>
+       <th>Limit</th>
+     </tr>
+     <tr>
+       <td>Message</td>
+       <td>32K</td>
+     </tr>
+     <tr>
+       <td>Thread name, logger name</td>
+       <td>512 each</td>
+     </tr>
+     <tr>
+       <td>Arguments</td>
+       <td>32 elements, 32K in total</td>
+     </tr>
+     <tr>
+       <td>Key-value pairs</td>
+       <td>32 pairs, 256 per key, 32K in total for the values</td>
+     </tr>
+     <tr>
+       <td>MDC</td>
+       <td>32 entries, 256 per key, 4K in total for the values</td>
+     </tr>
+     <tr>
+       <td>Markers</td>
+       <td>32 markers, 256 per name</td>
+     </tr>
+     <tr>
+       <td>Caller data</td>
+       <td>32 frames</td>
+     </tr>
+     <tr>
+       <td>Throwable message, overriding message</td>
+       <td>4K each</td>
+     </tr>
+     <tr>
+       <td>Throwable class name</td>
+       <td>1K</td>
+     </tr>
+     <tr>
+       <td>Stack trace</td>
+       <td>1,024 frames per throwable</td>
+     </tr>
+     <tr>
+       <td>Suppressed exceptions</td>
+       <td>2 per throwable</td>
+     </tr>
+     <tr>
+       <td>Nested throwables</td>
+       <td>6 levels deep, 8 throwables per event</td>
+     </tr>
+   </table>
+
+   <p>A truncated string keeps its beginning and ends with a marker
+   giving its original length, for example
+   <code>...[truncated: 50000 chars]</code>. Collections keep their
+   first elements. Where a limit applies to a total, only the
+   largest values are truncated, so that one very large value, say a
+   request body, does not affect the small values next to it. If
+   causes are nested too deeply, the root cause is
+   kept. <code>KryoEncoder</code> logs a warning the first time each
+   limit is exceeded.</p>
+
+   <p>These limits cannot be configured. <code>KryoDecoder</code>
+   applies them as well: since version 1.6.10, it drops version 6
+   events which exceed them, as <code>KryoEncoder</code> never writes
+   such events.</p>
+
    <h3 class="doAnchor" name="KryoDecoder">Reading Kryo streams with KryoDecoder</h3>
 
    <p><code>KryoDecoder</code> reads a file produced by
@@ -524,6 +610,7 @@ List&lt;LoggingEventKryoVO> events = decoder.decodeAsList();
    configuration file.</p>
 
    <pre><code>java ch.qos.logback.classic.kryo.KryoDecoderApp app.kryo logback-replay.xml</code></pre>
+
 
 
    <script src="../templates/footer.js" type="text/javascript"></script>
